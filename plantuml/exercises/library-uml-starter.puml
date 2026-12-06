@@ -27,19 +27,83 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+@startuml
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+hide empty members
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+abstract class Item {
+  - title : String
+  - catalogueNumber : String
+  + getTitle() : String
+  + getCatalogueNumber() : String
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+interface Borrowable {
+  + getLoanPeriod() : int
+  + borrow(member : Member) : void
+  + returnItem() : void
+}
 
-' TODO: add the arrows between all of your types.
+class Book {
+  - loanPeriod : int
+  + getLoanPeriod() : int
+}
+
+class DVD {
+  - loanPeriod : int
+  + getLoanPeriod() : int
+}
+
+class ReferenceItem {
+}
+
+abstract class User {
+  - name : String
+  - memberNumber : String
+  + login() : boolean
+}
+
+class Member {
+  - lateFee : double
+  + placeHold(item : Item) : Hold
+  + getLateFee() : double
+}
+
+class Librarian {
+  + addItem(item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Hold {
+  - active : boolean
+  + cancel() : void
+}
+
+class Library {
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+  + placeHold(member : Member, item : Item) : Hold
+}
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceItem
+
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+User <|-- Member
+User <|-- Librarian
+
+Library "1" o-- "*" Item
+Library "1" o-- "*" Hold
+
+Member "1" -- "*" Hold
+Hold "*" --> "1" Item
+Member "1" -- "*" Item : borrows
+Librarian --> Library : manages
 
 @enduml
+
